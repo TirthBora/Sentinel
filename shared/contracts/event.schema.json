@@ -11,9 +11,16 @@
     "category",
     "event_type",
     "severity",
-    "source"
+    "source",
+    "schema_version"
   ],
   "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["1.0.0"],
+      "default": "1.0.0",
+      "description": "Semantic version of the normalized event schema."
+    },
     "id": {
       "type": "string",
       "format": "uuid",
@@ -58,9 +65,10 @@
         "high",
         "medium",
         "low",
-        "informational"
+        "informational",
+        "info"
       ],
-      "description": "Normalized threat or anomaly severity."
+      "description": "Normalized threat or anomaly severity. Accepts both 'informational' (OCSF) and 'info' (Finding model)."
     },
     "confidence": {
       "type": "number",
@@ -357,6 +365,47 @@
       },
       "additionalProperties": false
     },
+    "system": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "service_start",
+            "service_stop",
+            "service_install",
+            "module_load",
+            "module_unload",
+            "driver_load",
+            "shutdown",
+            "reboot",
+            "time_change",
+            "scheduled_task"
+          ],
+          "description": "System-level action performed."
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Target entity name (service, driver, kernel module, scheduled task)."
+        },
+        "details": {
+          "type": "string",
+          "description": "Operational context, status message, or command parameters."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["success", "failure", "unknown"],
+          "description": "Outcome of the system event."
+        },
+        "error_code": {
+          "type": "integer",
+          "description": "Return code or error code if failed."
+        }
+      },
+      "additionalProperties": false
+    },
     "mitre_attack": {
       "type": "object",
       "required": ["technique_id"],
@@ -433,6 +482,16 @@
       },
       "then": {
         "required": ["file"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "category": { "const": "system" }
+        }
+      },
+      "then": {
+        "required": ["system"]
       }
     }
   ],

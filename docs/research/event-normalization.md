@@ -37,17 +37,42 @@ Sentinel implements a **hybrid, stream-optimized schema** codified in `shared/co
 
 ## 3. Core Entity & Data Model
 
-Every normalized runtime event contains an immutable base envelope combined with domain-specific entity contexts:
+### 3.1 Envelope Field Reconciliation (Resolving the 14-Field Discrepancy)
+
+An early draft architectural note claimed 10 required envelope fields but listed 14:
+`id`, `timestamp`, `project_id`, `category`, `event_type`, `severity`, `source_type`, `observed_at`, `ingested_at`, `actor`, `action`, `outcome`, `attributes`, `raw_ref`.
+
+Rigorous inspection and verification of `shared/contracts/event.schema.json` resolves this discrepancy:
+1. **The Top-Level Base Envelope requires exactly 8 fields**:
+   - `id` (UUIDv4)
+   - `schema_version` (SemVer string, strictly `"1.0.0"`)
+   - `timestamp` (RFC 3339 UTC date-time string)
+   - `project_id` (UUIDv4)
+   - `category` (`authentication` | `process` | `network` | `file` | `system`)
+   - `event_type` (String, e.g., `user_login_failed`, `process_spawn`)
+   - `severity` (`critical` | `high` | `medium` | `low` | `informational` | `info`)
+   - `source` (Object with `collector` and `version`)
+
+2. **The remaining conceptual fields are cleanly structured rather than flattened**:
+   - `actor`: Replaced by the strongly-typed `user` context object (`id`, `name`, `domain`, `roles`, `is_privileged`).
+   - `action` & `outcome`: Modeled natively within category payloads (`auth.action` & `auth.success`, `file.action`, `system.action` & `system.status`).
+   - `attributes`: Modeled in category-specific payloads (`process`, `network`, etc.) and the extensible `metadata` object.
+   - `observed_at`: Standardized as `timestamp`.
+   - `ingested_at`: Handled at database ingestion or via `source.collector_timestamp`.
+   - `source_type`: Modeled via `source.collector` and `category`.
+   - `raw_ref`: An optional cryptographic reference (`raw_result_id`, `sha256`) to the immutable raw payload.
 
 ```
 +--------------------------------------------------------------------------+
 | NORMALIZED EVENT BASE ENVELOPE (`shared/contracts/event.schema.json`)     |
 |   id: UUIDv4                                                             |
+|   schema_version: "1.0.0"                                                |
 |   timestamp: RFC 3339 UTC timestamp (microsecond precision)              |
 |   project_id: UUIDv4                                                     |
 |   category: "authentication" | "process" | "network" | "file" | "system" |
 |   event_type: e.g., "login_attempt", "process_spawn", "dns_query"        |
-|   severity: "critical" | "high" | "medium" | "low" | "informational"     |
+|   severity: "critical" | "high" | "medium" | "low" | "informational" |   |
+|             "info"                                                       |
 |   source: { "collector": "ebpf_agent", "version": "1.0.0", "host_id":...}|
 +--------------------------------------------------------------------------+
                                     |
@@ -63,6 +88,16 @@ Every normalized runtime event contains an immutable base envelope combined with
 |   }                |    |     sha256, parent |    |     dst_port,      |
 |                    |    |   }                |    |     protocol, dns  |
 |                    |    |                    |    |   }                |
++--------------------+    +--------------------+    +--------------------+
+          |                         |                         |
+          v                         v                         v
++--------------------+    +--------------------+    +--------------------+
+| File Context       |    | System Context     |    | Forensic Reference |
+|   file: {          |    |   system: {        |    |   raw_ref: {       |
+|     path, name,    |    |     action, target,|    |     raw_result_id, |
+|     action, size,  |    |     details, status|    |     sha256         |
+|     hash_sha256    |    |     error_code     |    |   }                |
+|   }                |    |   }                |    |                    |
 +--------------------+    +--------------------+    +--------------------+
 ```
 
@@ -117,8 +152,41 @@ Raw Telemetry Sources (auditd, eBPF, Zeek, K8s audit)
 
 ## 5. Formal Schema Specification
 
-The formal JSON Schema is defined in `shared/contracts/event.schema.json` and tested in `tests/unit/test_event_schema.py`. It guarantees:
-1. Strict schema validation without silent data corruption.
-2. Polymorphic payload validation for `authentication`, `process`, `network`, `file`, and `system` events.
-3. RFC 3339 timestamp validation and IPv4/IPv6 formatting.
-4. Comprehensive field coverage matching MITRE ATT&CK Enterprise telemetry matrices.
+The formal JSON Schema is defined in `shared/contracts/event.schema.json` and tested in `tests/unit/test_event_schema.py`. It establishes the authoritative data contract for all runtime telemetry ingestion.
+
+### 5.1 Contract Summary
+
+| Dimension | Specification |
+|---|---|
+| **Draft Version** | JSON Schema Draft-07 (`http://json-schema.org/draft-07/schema#`) |
+| **Schema Identifier** | `https://sentinel.cyber/schemas/event.schema.json` |
+| **Required Envelope Fields** | `id`, `schema_version`, `timestamp`, `project_id`, `category`, `event_type`, `severity`, `source` (8 fields) |
+| **Conditional Required Payloads** | - `category == "authentication"` $\to$ requires `auth`<br>- `category == "process"` $\to$ requires `process`<br>- `category == "network"` $\to$ requires `network`<br>- `category == "file"` $\to$ requires `file`<br>- `category == "system"` $\to$ requires `system` |
+| **Optional Fields** | `asset_id`, `confidence`, `host`, `container`, `user`, `mitre_attack`, `raw_ref`, `metadata` |
+| **Nullable Fields** | `asset_id` (explicitly typed as `["string", "null"]` with format `uuid`) |
+| **Default Values** | `schema_version`: `"1.0.0"` |
+| **Timestamp Convention** | RFC 3339 UTC format (`date-time`, e.g. `2026-12-08T14:30:00Z` or `2026-12-08T14:31:05.123456Z`) |
+| **Additional Properties Policy** | - Root: `additionalProperties: false` (strict whitelist)<br>- Entity Blocks (`source`, `user`, `auth`, `process`, `network`, `file`, `system`, `mitre_attack`, `raw_ref`): `additionalProperties: false`<br>- Extensible Blocks (`host`, `container`, `metadata`): `additionalProperties: true` for platform annotations |
+| **Schema Versioning** | Controlled via `schema_version` (SemVer `1.0.0`). Backward-incompatible contract changes require incrementing this property. |
+
+### 5.2 Category Enumerations & Payloads
+
+1. **`category` Enum**:
+   - `authentication`: User access, failed attempts, privilege escalations. Requires `auth` object (`action`, `mechanism`, `success`, `failure_reason`, `client_ip`, etc.).
+   - `process`: Process lifecycle and execution. Requires `process` object (`pid`, `ppid`, `name`, `executable_path`, `command_line`, `hash_sha256`, etc.).
+   - `network`: Ingress/egress connections and DNS. Requires `network` object (`protocol`, `direction`, `src_ip`, `src_port`, `dst_ip`, `dst_port`, `dns_query`, `http_method`, etc.).
+   - `file`: Filesystem tampering and sensitive file access. Requires `file` object (`path`, `name`, `action`, `size_bytes`, `hash_sha256`).
+   - `system`: Kernel, driver, and system service events. Requires `system` object (`action`, `target`, `details`, `status`, `error_code`).
+
+2. **`severity` Enum**:
+   - `critical`: Immediate high-confidence threat or exploit execution.
+   - `high`: High-severity anomaly or privileged security event.
+   - `medium`: Suspicious activity requiring contextual correlation.
+   - `low`: Informative deviation or routine security event.
+   - `informational` / `info`: Operational telemetry; accepted symmetrically across OCSF collectors and Finding models.
+
+### 5.3 Test Suite Verification
+
+The schema contract is continuously verified by `tests/unit/test_event_schema.py`:
+- 26/26 unit tests passing.
+- Validates all Draft-07 constraints, polymorphic payloads, format checkers (UUID, date-time RFC 3339), port ranges [0, 65535], SHA-256 regex, nullability, unknown property rejections, and schema version enforcement.

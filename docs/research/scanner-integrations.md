@@ -78,13 +78,15 @@ To mitigate all threats above, Sentinel mandates a **Three-Tier Isolation Model*
 +------------------------------------------------------------------------+
 ```
 
-### Fallback Process Isolation (for Environments without Docker)
-When Docker is unavailable (such as developer workstations or restricted CI runners):
-1. **Subprocess Isolation**: Use Python `subprocess.Popen` with explicit process sandboxing:
-   - Linux: `unshare` or `bubblewrap` (bwrap) with filesystem namespaces and dropped network.
-   - Windows: Restricted Token (`CreateRestrictedToken`) with Job Object memory and CPU limits (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`).
-2. **Strict Timeouts**: Every scanner execution is wrapped with an immutable timeout (default: 300 seconds; killed with `SIGKILL` on expiration).
-3. **Environment Sanitization**: Clean environment dictionary (`env={}`) passing only required minimal paths (`PATH=/usr/bin`, `TMPDIR=/tmp`). Never inherit parent process environment variables.
+### Untrusted Code Scanning Policy & Fallback Boundaries
+1. **Mandatory Container Isolation for Untrusted Code**: Sentinel strictly mandates containerized sandboxing (`--network none`, `--read-only`, non-root, dropped capabilities) for any untrusted or external source repository.
+2. **Refusal without Isolation**: If Docker/Podman or rootless OCI sandboxing is unavailable, Sentinel **refuses** to scan untrusted repositories rather than degrading to an unconfined host execution.
+3. **Restricted Local Development Fallback**: For pre-approved, locally authored code on developer workstations where Docker is absent:
+   - **Subprocess Isolation**: Use Python `subprocess.Popen` with explicit sandboxing:
+     - Linux: `unshare` or `bubblewrap` (bwrap) with filesystem namespaces and dropped network.
+     - Windows: Restricted Token (`CreateRestrictedToken`) with Job Object memory and CPU limits (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`).
+   - **Strict Timeouts**: Every scanner execution is wrapped with an immutable timeout (default: 300 seconds; killed with `SIGKILL` on expiration).
+   - **Environment Sanitization**: Clean environment dictionary (`env={}`) passing only required minimal paths (`PATH=/usr/bin`, `TMPDIR=/tmp`). Never inherit parent process environment variables.
 
 ---
 
