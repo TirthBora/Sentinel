@@ -29,8 +29,8 @@ later: scanners, collectors --> raw results --> evidence --> findings
 | `shared/schemas`, `shared/contracts` | Finding, project, event and API contracts | Sprint 0 |
 | `database/migrations` | Schema history | Sprint 0 |
 | `apps/web` | Dashboard | Sprint 0 |
-| `backend/auth` | Authentication, authorization | Before any deployment |
-| `backend/evidence` | Evidence storage and redaction beyond the basics | With the first scanner |
+| `backend/auth` | API keys, authorization | Sprint 1 |
+| `backend/evidence` | Redaction and pseudonyms; later, evidence storage | Sprint 1 |
 | `backend/code_security` | SAST, SCA, secrets, IaC, fix verification | Later |
 | `collectors/` | Log and network collection, event normalization | Later |
 | `backend/runtime_security`, `ml/` | Detection, training, evaluation, inference | Later |

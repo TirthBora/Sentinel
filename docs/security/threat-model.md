@@ -12,9 +12,13 @@ Scanned repositories, logs, network data, scanner output, threat intelligence fe
 |---|---|---|
 | Malicious repository executes code during a scan | Isolated container, non-root, read-only source, no network, resource limits | Before first scanner |
 | Prompt injection through code or logs reaches the AI analyst | Treat content as data; fixed read-only tools; no shell; human approval for actions | Before AI analyst |
-| Secrets stored or logged | Redact before storage; log redaction | Sprint 0 basics |
-| Unauthenticated access | Bind to localhost; no deployment until authentication exists | Sprint 0 |
-| Cross-project data access | Project scoping in services and database constraints | Sprint 0 model; enforced with auth |
+| Secrets stored or logged | Redact before storage; keyed pseudonyms; log redaction; detectors can miss values | Sprint 1 |
+| Unauthenticated access | API keys on all data routes ([ADR 0004](../decisions/0004-authentication.md)); bind to localhost | Sprint 1 |
+| Cross-project data access (IDOR) | Project in every path and query; 404 for inaccessible projects; composite foreign keys; negative tests on every route | Sprint 1 |
+| Stolen API key | Hashed at rest, scoped, revocable, expiry, never in browser code | Sprint 1 |
+| Evidence or ingestion exhausts memory or disk | Body, field and page limits; 10 inline evidence records; rate limits. Retention is not yet decided | Sprint 1 |
+| Alert flooding | Stable fingerprints; occurrence counting | Sprint 1 |
+| Pseudonym key or database disclosure enables guessing | Keys outside the database; HMAC; rotation ([ADR 0005](../decisions/0005-pseudonymization.md)) | Sprint 1 |
 | Stored XSS from findings or evidence | Render as text; no raw HTML | Sprint 0 web |
 | SQL injection | Parameterized queries through the ORM | Sprint 0 |
 | SSRF through user-supplied URLs | Server does not fetch them | Sprint 0 |

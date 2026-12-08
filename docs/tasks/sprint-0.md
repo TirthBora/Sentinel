@@ -4,11 +4,11 @@ GitHub issues are not created yet.
 
 | ID | Owner | Task | Branch | Needs | State |
 |---|---|---|---|---|---|
-| S0 | Meridian / human | Repository access, `develop`, one checkout per agent | | | Partly done: claude checkout only; `develop` not pushed |
-| C1 | claude | Agent rules, architecture, ADRs, finding model, API contract | `feature/foundation-docs` | S0 | Written, not pushed or reviewed |
-| G1 | gemini | Independent review of the finding model and API contract | PR for C1 | C1 pushed | Not started |
-| C2 | claude | FastAPI app, settings, logging, schemas, database, migration, tests, CI, Compose | `feature/backend-foundation` | G1 resolved, C1 merged | Not started |
-| G2 | gemini | Research: scanners and licenses, datasets, event normalization, anomaly detection, ML evaluation | `docs/security-research` | S0 | Not started |
+| S0 | Meridian / human | Repository access, `develop`, one checkout per agent | | | Done |
+| C1 | claude | Agent rules, architecture, ADRs, finding model, API contract | `feature/foundation-docs` | S0 | Pushed, PR #1; reviewed by G1, fixes await re-review |
+| G1 | gemini | Independent review of the finding model and API contract | PR for C1 | C1 pushed | Done: six main findings, conditional approval |
+| C2 | claude | FastAPI app, settings, logging, schemas, database, migration, tests, CI, Compose | `feature/backend-foundation` | G1 resolved, C1 merged | Moved to [Sprint 1](sprint-1.md) |
+| G2 | gemini | Research: scanners and licenses, datasets, event normalization, anomaly detection, ML evaluation | `docs/security-research` | S0 | Pushed, PR #2; not independently verified |
 | A1 | antigravity | Next.js shell, design system, overview, projects and findings screens | `feature/web-shell` | C1 merged; C2 for live data | Not started |
 | I1 | claude | Integration check, branch protection, task board, final report | | C2, G2, A1 | Not started |
 
@@ -24,7 +24,6 @@ GitHub issues are not created yet.
   controls disabled; lint, type check, build and Playwright results reported.
 
 ## Blockers
-- The GitHub token cannot write to the repository.
 - Docker is not installed on the development machine, so Compose files cannot be verified there.
 - Gitleaks, OSV-Scanner and Trivy are not installed there.
 - No license has been chosen.

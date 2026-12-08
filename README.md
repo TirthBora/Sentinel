@@ -23,6 +23,7 @@ runnable application, scanner integration or detection model yet.
 - [Threat model](docs/security/threat-model.md)
 - [Decisions](docs/decisions/)
 - [Sprint 0 tasks](docs/tasks/sprint-0.md)
+- [Sprint 1 tasks](docs/tasks/sprint-1.md)
 - [Roadmap](docs/roadmap/roadmap.md)
 - [Rules for contributors and agents](AGENTS.md)
 - [Security policy](SECURITY.md)
