@@ -1,5 +1,7 @@
 # Threat model (initial)
 
+Controls are detailed in the [security architecture](SECURITY_ARCHITECTURE.md).
+
 Status: **proposed**. "Control" describes a requirement, not something already built.
 
 ## Assets

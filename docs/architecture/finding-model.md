@@ -1,6 +1,7 @@
 # Finding model
 
-Status: **proposed**, awaiting independent re-review (G4). No code implements it yet.
+Status: **proposed**. Passed document review G4; the path and IP rules and test vectors were
+tightened afterwards and are unreviewed. No code implements it yet.
 
 One normalized schema covers code and runtime findings. Raw tool output is kept separately.
 
@@ -96,7 +97,7 @@ A JSON array keeps field boundaries unambiguous, so `("ab", "c")` and `("a", "bc
 
 | `entity_type` | `entity_id` | Normalization |
 |---|---|---|
-| `file` | Repository-relative path | `/` separators; no leading `./`; absolute paths and `..` rejected |
+| `file` | Repository-relative path | Convert to `/` separators first, then reject absolute paths, drive letters and `..`; remove leading `./` |
 | `package` | `ecosystem/name@manifest_path` | Ecosystem lowercase |
 | `host` | Hostname | Lowercase, no trailing dot |
 | `ip` | IP address | Canonical form (RFC 5952 for IPv6) |
@@ -114,6 +115,9 @@ A JSON array keeps field boundaries unambiguous, so `("ab", "c")` and `("a", "bc
 A normalized snippet has line endings converted to `\n`, each line trimmed and blank lines removed.
 Line numbers, timestamps, process IDs, ephemeral ports and session IDs never enter a fingerprint.
 The tool version does not either, so upgrading a tool does not duplicate findings.
+
+An `ip` value that does not parse is rejected. Implementations must reproduce
+[`fingerprint-vectors.json`](../../shared/contracts/fingerprint-vectors.json).
 
 If `entity_type`, `entity_id` or `signature_id` is missing or empty, the request is rejected.
 There is no placeholder value, because that would merge unrelated findings.

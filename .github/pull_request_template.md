@@ -1,10 +1,17 @@
-## Task
-Issue:
+## Purpose
+Task or issue:
 
 ## Changes
 
 ## Tests
 Commands run and their results. Write "not run" and why if applicable.
+
+## Security implications
+
+## Documentation updates
+
+## Screenshots
+Required for interface changes.
 
 ## Checklist
 - [ ] Only files I own are changed
