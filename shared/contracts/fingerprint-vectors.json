@@ -1,0 +1,87 @@
+{
+  "fingerprint_version": 1,
+  "vectors": [
+    {
+      "name": "file path with backslashes and ./",
+      "input": {
+        "project_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+        "tool": "semgrep",
+        "category": "sast",
+        "entity_type": "file",
+        "entity_id": ".\\src\\db.py",
+        "signature_id": "rule.sqli:abc:1"
+      },
+      "canonical": "[\"sentinel-fingerprint\",1,\"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\"semgrep\",\"sast\",\"file\",\"src/db.py\",\"rule.sqli:abc:1\"]",
+      "fingerprint": "3ead61c32a03a1d0aff4c21dd54314183a199ef956b5ba5d004a49a7cb1d424f"
+    },
+    {
+      "name": "IPv6 uses RFC 5952 compressed form",
+      "input": {
+        "project_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+        "tool": "sentinel-rules",
+        "category": "network",
+        "entity_type": "ip",
+        "entity_id": "2001:0DB8:0000:0000:0000:0000:0000:0001",
+        "signature_id": "port-scan"
+      },
+      "canonical": "[\"sentinel-fingerprint\",1,\"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\"sentinel-rules\",\"network\",\"ip\",\"2001:db8::1\",\"port-scan\"]",
+      "fingerprint": "26c8c2c276689f4adb9d415570defdb7fb362120ad20ff8e9be659f5bb7d8b49"
+    },
+    {
+      "name": "host lowercased, trailing dot removed",
+      "input": {
+        "project_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+        "tool": "sentinel-rules",
+        "category": "auth_anomaly",
+        "entity_type": "host",
+        "entity_id": "API-01.Example.TEST.",
+        "signature_id": "brute-force"
+      },
+      "canonical": "[\"sentinel-fingerprint\",1,\"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\"sentinel-rules\",\"auth_anomaly\",\"host\",\"api-01.example.test\",\"brute-force\"]",
+      "fingerprint": "b83b5dabb96d83eaa4134f1375e6b5e0251521aa3589e46da85ed16d7dad121e"
+    },
+    {
+      "name": "non-ASCII stays unescaped",
+      "input": {
+        "project_id": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+        "tool": "semgrep",
+        "category": "sast",
+        "entity_type": "file",
+        "entity_id": "src/café.py",
+        "signature_id": "rule.x:abc:1"
+      },
+      "canonical": "[\"sentinel-fingerprint\",1,\"9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d\",\"semgrep\",\"sast\",\"file\",\"src/café.py\",\"rule.x:abc:1\"]",
+      "fingerprint": "1989d724f8288e76348118c01b7970b7ca414fdf592b41956ce0bbcc706d99a1"
+    }
+  ],
+  "rejected": [
+    {
+      "entity_type": "file",
+      "entity_id": "../etc/passwd"
+    },
+    {
+      "entity_type": "file",
+      "entity_id": "..\\..\\secrets.txt"
+    },
+    {
+      "entity_type": "file",
+      "entity_id": "src\\..\\..\\x"
+    },
+    {
+      "entity_type": "file",
+      "entity_id": "/etc/passwd"
+    },
+    {
+      "entity_type": "file",
+      "entity_id": "\\\\server\\share\\x"
+    },
+    {
+      "entity_type": "file",
+      "entity_id": "C:\\Windows\\x"
+    },
+    {
+      "entity_type": "ip",
+      "entity_id": "not-an-ip"
+    }
+  ]
+}

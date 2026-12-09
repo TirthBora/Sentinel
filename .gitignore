@@ -1,0 +1,40 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# node
+node_modules/
+.next/
+out/
+playwright-report/
+test-results/
+
+# data, models and scan output
+ml/datasets/*
+!ml/datasets/README.md
+*.sqlite
+*.db
+*.log
+*.sarif
+*.pcap
+*.joblib
+*.pkl
+*.pt
+
+# local
+.claude/settings.local.json
+.DS_Store
