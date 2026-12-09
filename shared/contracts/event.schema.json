@@ -1,0 +1,499 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://sentinel.cyber/schemas/event.schema.json",
+  "title": "SentinelNormalizedEvent",
+  "description": "Normalized runtime security telemetry event contract for the Sentinel cybersecurity platform.",
+  "type": "object",
+  "required": [
+    "id",
+    "timestamp",
+    "project_id",
+    "category",
+    "event_type",
+    "severity",
+    "source",
+    "schema_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["1.0.0"],
+      "default": "1.0.0",
+      "description": "Semantic version of the normalized event schema."
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique identifier for this normalized event."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp of the event in RFC 3339 format."
+    },
+    "project_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Identifier of the tenant or project."
+    },
+    "asset_id": {
+      "type": ["string", "null"],
+      "format": "uuid",
+      "description": "Associated asset identifier, if resolved."
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "authentication",
+        "process",
+        "network",
+        "file",
+        "system"
+      ],
+      "description": "High-level functional category of the telemetry event."
+    },
+    "event_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Specific action or telemetry event name."
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "informational",
+        "info"
+      ],
+      "description": "Normalized threat or anomaly severity. Accepts both 'informational' (OCSF) and 'info' (Finding model)."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Confidence score of detection or classification."
+    },
+    "source": {
+      "type": "object",
+      "required": ["collector", "version"],
+      "properties": {
+        "collector": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "host_id": {
+          "type": "string"
+        },
+        "collector_timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "host": {
+      "type": "object",
+      "properties": {
+        "hostname": {
+          "type": "string"
+        },
+        "os": {
+          "type": "string"
+        },
+        "ip_addresses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mac_addresses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "container": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "image_tag": {
+          "type": "string"
+        },
+        "k8s_pod": {
+          "type": "string"
+        },
+        "k8s_namespace": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "user": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "is_privileged": {
+          "type": "boolean"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "auth": {
+      "type": "object",
+      "required": ["action", "success"],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "login",
+            "logout",
+            "failed_attempt",
+            "password_reset",
+            "mfa_challenge",
+            "privilege_escalation"
+          ]
+        },
+        "mechanism": {
+          "type": "string",
+          "enum": [
+            "password",
+            "mfa",
+            "ssh_key",
+            "oauth",
+            "saml",
+            "api_key",
+            "kerberos",
+            "certificate"
+          ]
+        },
+        "success": {
+          "type": "boolean"
+        },
+        "failure_reason": {
+          "type": "string"
+        },
+        "client_ip": {
+          "type": "string"
+        },
+        "user_agent": {
+          "type": "string"
+        },
+        "geo_country": {
+          "type": "string"
+        },
+        "geo_city": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "process": {
+      "type": "object",
+      "required": ["pid", "name"],
+      "properties": {
+        "pid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ppid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "executable_path": {
+          "type": "string"
+        },
+        "command_line": {
+          "type": "string"
+        },
+        "hash_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "parent_name": {
+          "type": "string"
+        },
+        "parent_cmdline": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "network": {
+      "type": "object",
+      "required": ["protocol", "src_ip", "dst_ip"],
+      "properties": {
+        "protocol": {
+          "type": "string",
+          "enum": [
+            "tcp",
+            "udp",
+            "icmp",
+            "http",
+            "https",
+            "dns",
+            "ssh",
+            "tls",
+            "other"
+          ]
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "inbound",
+            "outbound",
+            "internal",
+            "unknown"
+          ]
+        },
+        "src_ip": {
+          "type": "string"
+        },
+        "src_port": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "dst_ip": {
+          "type": "string"
+        },
+        "dst_port": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "bytes_sent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes_received": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dns_query": {
+          "type": "string"
+        },
+        "dns_record_type": {
+          "type": "string"
+        },
+        "http_method": {
+          "type": "string",
+          "enum": ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"]
+        },
+        "http_status_code": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 599
+        },
+        "http_url": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "file": {
+      "type": "object",
+      "required": ["path", "action"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "extension": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "create",
+            "modify",
+            "delete",
+            "read",
+            "rename",
+            "chmod",
+            "chown"
+          ]
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hash_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "system": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "service_start",
+            "service_stop",
+            "service_install",
+            "module_load",
+            "module_unload",
+            "driver_load",
+            "shutdown",
+            "reboot",
+            "time_change",
+            "scheduled_task"
+          ],
+          "description": "System-level action performed."
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Target entity name (service, driver, kernel module, scheduled task)."
+        },
+        "details": {
+          "type": "string",
+          "description": "Operational context, status message, or command parameters."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["success", "failure", "unknown"],
+          "description": "Outcome of the system event."
+        },
+        "error_code": {
+          "type": "integer",
+          "description": "Return code or error code if failed."
+        }
+      },
+      "additionalProperties": false
+    },
+    "mitre_attack": {
+      "type": "object",
+      "required": ["technique_id"],
+      "properties": {
+        "tactic": {
+          "type": "string"
+        },
+        "technique_id": {
+          "type": "string",
+          "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$"
+        },
+        "technique_name": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "raw_ref": {
+      "type": "object",
+      "required": ["raw_result_id", "sha256"],
+      "properties": {
+        "raw_result_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Arbitrary key-value metadata for extension."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "category": { "const": "authentication" }
+        }
+      },
+      "then": {
+        "required": ["auth"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "category": { "const": "process" }
+        }
+      },
+      "then": {
+        "required": ["process"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "category": { "const": "network" }
+        }
+      },
+      "then": {
+        "required": ["network"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "category": { "const": "file" }
+        }
+      },
+      "then": {
+        "required": ["file"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "category": { "const": "system" }
+        }
+      },
+      "then": {
+        "required": ["system"]
+      }
+    }
+  ],
+  "additionalProperties": false
+}
