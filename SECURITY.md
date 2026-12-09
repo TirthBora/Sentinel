@@ -12,4 +12,5 @@ There is no release yet. Sentinel must not be deployed: there is no backend yet,
 Assess only systems and repositories you own or have explicit permission to test.
 
 ## Secrets
+Engineering rules are in [security policies](docs/security/SECURITY_POLICIES.md).
 Never commit secrets. If one is committed, revoke it first; removing it from history is not enough.
