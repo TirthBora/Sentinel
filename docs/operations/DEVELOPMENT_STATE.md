@@ -13,9 +13,9 @@ Last updated: 2026-12-09. Update this in every PR that changes what is true here
 | Security controls | Yes | No | No | No |
 | Scanners, runtime detection, ML, analyst | Yes | No | No | Research only |
 
-## Open pull requests
+## Open pull requests and branches
 - #1 `feature/foundation-docs` and #2 `docs/security-research`, both contained in the documentation
-  foundation PR from `docs/foundation`. Merge #1, #2, then it.
+  foundation branch `docs/foundation` (committed locally on 2026-12-09; push and PR pending write access). Merge #1, #2, then its PR.
 - `security/regression-tests` (G5) is pushed without a PR. Its tests need repointing at product code
   and the two helper defects fixed ([detail](../security/SECURITY_ARCHITECTURE.md#status-of-geminis-g1-findings)).
 
