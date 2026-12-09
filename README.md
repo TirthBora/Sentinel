@@ -5,28 +5,27 @@ Sentinel aims to connect vulnerabilities found in code with security events obse
 
 ## Status
 
-**Sprint 0: foundation.** The repository currently holds design documents only. There is no
-runnable application, scanner integration or detection model yet.
+**Foundation.** The repository holds specifications, research and shared contracts. There is no
+runnable application, scanner integration or detection model yet. See
+[development state](docs/operations/DEVELOPMENT_STATE.md).
 
-| Area | State |
-|---|---|
-| Architecture, finding model, API contract | Proposed, awaiting independent review |
-| FastAPI backend, database, CI | Not started |
-| Web application | Not started |
-| Security and ML research | Not started |
+## Setup
 
-## Documents
+Only the contract tests can be run:
 
-- [Architecture](docs/architecture/overview.md)
-- [Finding model](docs/architecture/finding-model.md)
-- [API v1](docs/api/v1.md)
-- [Threat model](docs/security/threat-model.md)
-- [Decisions](docs/decisions/)
-- [Sprint 0 tasks](docs/tasks/sprint-0.md)
-- [Sprint 1 tasks](docs/tasks/sprint-1.md)
-- [Roadmap](docs/roadmap/roadmap.md)
-- [Rules for contributors and agents](AGENTS.md)
-- [Security policy](SECURITY.md)
+```
+python -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt     # Windows: .venv\Scripts\pip
+.venv/bin/python -m pytest tests                  # Windows: .venv\Scripts\python
+```
+
+## Documentation
+
+Start with the [master specification](docs/product/SENTINEL_MASTER_SPEC.md); its
+[documentation map](docs/product/SENTINEL_MASTER_SPEC.md#8-documentation-map) lists everything else.
+
+- Contributors and agents: [AGENTS.md](AGENTS.md), [Git workflow](docs/operations/GIT_WORKFLOW.md)
+- Security: [policy and reporting](SECURITY.md)
 
 ## Authorized use
 
